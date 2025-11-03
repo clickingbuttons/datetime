@@ -145,7 +145,10 @@ pub fn Advanced(decimal_precision: comptime_int) type {
             return .{ .hour = hour, .minute = minute, .second = second, .subsecond = subsecond };
         }
 
-        pub fn fmtRfc3339(self: Self, writer: *std.Io.Writer) !void {
+        pub fn fmtRfc3339(
+            self: Self,
+            writer: *std.Io.Writer,
+        ) (std.Io.Writer.Error || error{Range})!void {
             if (self.hour > 24 or self.minute > 59 or self.second > 60) return error.Range;
             try writer.print("{d:0>2}:{d:0>2}:{d:0>2}", .{ self.hour, self.minute, self.second });
             if (self.subsecond != 0) {
@@ -159,16 +162,6 @@ pub fn Advanced(decimal_precision: comptime_int) type {
             writer: *std.Io.Writer,
         ) std.Io.Writer.Error!void {
             self.fmtRfc3339(writer) catch return error.WriteFailed;
-        }
-
-        pub fn formatStruct(
-            self: Self,
-            writer: *std.Io.Writer,
-        ) std.Io.Writer.Error!void {
-            writer.print(
-                "Time{{ .hour = {d}, .minute = {d}, .second = {d}, .subsecond = {d} }}",
-                .{ self.hour, self.minute, self.second, self.subsecond },
-            ) catch return error.WriteFailed;
         }
     };
 }
@@ -198,12 +191,12 @@ test Advanced {
     try expectError(error.Parsing, Milli.parseRfc3339("02:00:0")); // missing second digit
 
     var buf: [32]u8 = undefined;
-    var writer = std.io.Writer.fixed(&buf);
+    var writer = std.Io.Writer.fixed(&buf);
     const time = Milli.init(22, 30, 20, 100);
     try time.fmtRfc3339(&writer);
     try std.testing.expectEqualStrings("22:30:20.100", writer.buffered());
 
-    writer = std.io.Writer.fixed(&buf);
+    _ = writer.consumeAll();
     const time2 = Milli.init(22, 30, 20, 100);
     try time2.fmtRfc3339(&writer);
     try std.testing.expectEqualStrings("22:30:20.100", writer.buffered());

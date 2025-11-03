@@ -25,7 +25,7 @@ test "iterator" {
 
     var i = from;
     while (i.toEpoch() < to.toEpoch()) : (i = i.add(.{ .days = 1 })) {
-        std.debug.print("{s} {f}\n", .{ @tagName(i.weekday()), i });
+        std.debug.print("{t} {f}\n", .{ i.weekday(), i });
     }
 }
 
@@ -48,20 +48,8 @@ test "formatting options" {
     std.debug.print("Time: {f}\n", .{time});
     std.debug.print("DateTime: {f}\n", .{dt});
 
-    std.debug.print("\n=== Struct Format (for debugging) ===\n", .{});
-
-    // To get struct format, use the formatStruct method directly
-    var buf: [256]u8 = undefined;
-    var writer = std.io.Writer.fixed(&buf);
-
-    try date.formatStruct(&writer);
-    std.debug.print("Date: {s}\n", .{writer.buffered()});
-
-    writer = std.io.Writer.fixed(&buf);
-    try time.formatStruct(&writer);
-    std.debug.print("Time: {s}\n", .{writer.buffered()});
-
-    writer = std.io.Writer.fixed(&buf);
-    try dt.formatStruct(&writer);
-    std.debug.print("DateTime: {s}\n", .{writer.buffered()});
+    std.debug.print("\n=== Struct Format (for debugging with {{any}}) ===\n", .{});
+    std.debug.print("Date: {any}\n", .{date});
+    std.debug.print("Time: {any}\n", .{time});
+    std.debug.print("DateTime: {any}\n", .{dt});
 }

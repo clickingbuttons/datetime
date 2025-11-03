@@ -223,7 +223,10 @@ pub fn Advanced(comptime YearT: type, comptime epoch: Comptime, shift: comptime_
             };
         }
 
-        pub fn fmtRfc3339(self: Self, writer: *std.Io.Writer) !void {
+        pub fn fmtRfc3339(
+            self: Self,
+            writer: *std.Io.Writer,
+        ) (std.Io.Writer.Error || error{Range})!void {
             if (self.year < 0 or self.year > 9999) return error.Range;
             if (self.day < 1 or self.day > 99) return error.Range;
             if (self.month.numeric() < 1 or self.month.numeric() > 12) return error.Range;
@@ -239,16 +242,6 @@ pub fn Advanced(comptime YearT: type, comptime epoch: Comptime, shift: comptime_
             writer: *std.Io.Writer,
         ) std.Io.Writer.Error!void {
             self.fmtRfc3339(writer) catch return error.WriteFailed;
-        }
-
-        pub fn formatStruct(
-            self: Self,
-            writer: *std.Io.Writer,
-        ) std.Io.Writer.Error!void {
-            writer.print(
-                "Date{{ .year = {d}, .month = .{s}, .day = {d} }}",
-                .{ self.year, @tagName(self.month), self.day },
-            ) catch return error.WriteFailed;
         }
     };
 }
@@ -334,7 +327,7 @@ test Gregorian {
     try std.testing.expectError(error.InvalidCharacter, T.parseRfc3339("2000-01-AD"));
 
     var buf: [32]u8 = undefined;
-    var writer = std.io.Writer.fixed(&buf);
+    var writer = std.Io.Writer.fixed(&buf);
     try d1.fmtRfc3339(&writer);
     try std.testing.expectEqualStrings("1960-01-01", writer.buffered());
 }
