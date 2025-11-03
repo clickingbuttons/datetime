@@ -10,7 +10,7 @@ Generic Date, Time, and DateTime library.
 ```sh
 zig fetch --save "git+https://github.com/clickingbuttons/datetime.git"
 # or
-zig fetch --save "https://github.com/clickingbuttons/datetime/archive/refs/tags/0.14.0.tar.gz"
+zig fetch --save "https://github.com/clickingbuttons/datetime/archive/refs/tags/0.15.1.tar.gz"
 ```
 
 ### build.zig
@@ -62,20 +62,14 @@ std.debug.print("Time: {f}\n", .{time});     // Output: 15:30:45.123
 std.debug.print("DateTime: {f}\n", .{dt});   // Output: 2025-07-20T15:30:45Z
 ```
 
-**Struct Format (for debugging):** Use the `formatStruct` method for debug-style output:
+**Struct Format (for debugging):** The `{any}` format specifier can be used for debug-style output:
 
 ```zig
-var buf: [256]u8 = undefined;
-var writer = std.io.Writer.fixed(&buf);
+std.debug.print("Date: {any}\n", .{date});
+// Output: .{ .year = 2025, .month = .jul, .day = 20 }
 
-try date.formatStruct(&writer);
-std.debug.print("Date: {s}\n", .{writer.buffered()});
-// Output: Date{ .year = 2025, .month = .jul, .day = 20 }
-
-writer = std.io.Writer.fixed(&buf);
-try time.formatStruct(&writer);
-std.debug.print("Time: {s}\n", .{writer.buffered()});
-// Output: Time{ .hour = 15, .minute = 30, .second = 45, .subsecond = 123 }
+std.debug.print("Time: {any}\n", .{time});
+// Output: .{ .hour = 15, .minute = 30, .second = 45, .subsecond = 123 }
 ```
 
 Features:
